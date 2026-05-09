@@ -1,0 +1,12 @@
+{
+  "name": "techstore-lab",
+  "private": true,
+  "description": "Raíz del repo: backend (API) + frontend (Vite). Ejecuta npm install en cada carpeta o usa install:all.",
+  "scripts": {
+    "dev": "npm run dev --prefix backend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "start": "npm run start --prefix backend",
+    "install:all": "npm install --prefix backend && npm install --prefix frontend"
+  }
+}

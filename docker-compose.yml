@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: techstore
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d techstore"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      # Sobrescribe DATABASE_URL del .env local (localhost) — dentro del contenedor la BD es el servicio "db"
+      DATABASE_URL: postgres://postgres:postgres@db:5432/techstore
+      JWT_ACCESS_SECRET: change_me_access_secret
+      JWT_MFA_SECRET: change_me_mfa_secret
+      JWT_ACCESS_EXPIRES_IN: 1h
+      JWT_MFA_EXPIRES_IN: 5m
+      # SMTP viene de backend/.env (env_file). No pongas SMTP_* vacíos aquí o pisarían el .env.
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pg_data:
+

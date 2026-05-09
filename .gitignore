@@ -1,0 +1,10 @@
+node_modules
+.env
+.env.local
+npm-debug.log*
+*.log
+
+# Dependencias por carpeta
+backend/node_modules
+frontend/node_modules
+frontend/dist
